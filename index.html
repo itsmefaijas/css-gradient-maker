@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CSS Gradient Maker — linear, radial and conic</title>
+<meta name="description" content="Make CSS gradients visually: linear, radial and conic, drag colour stops, try presets or random, paste a gradient to edit it, and copy CSS or a Tailwind class.">
+<link rel="stylesheet" href="styles.css"></head>
+<body>
+<header class="top"><h1>CSS Gradient Maker</h1><p>Drag, tweak and copy beautiful gradients</p></header>
+<main>
+<section class="card">
+  <div class="preview" id="preview" role="img" aria-label="Gradient preview"></div>
+  <div class="bar" id="bar" title="Click to add a colour stop"></div>
+  <div class="row">
+    <label class="field">Type<select id="type"><option value="linear">Linear</option><option value="radial">Radial</option><option value="conic">Conic</option></select></label>
+    <label class="field" id="angleBox">Angle <span id="angleVal"></span><input id="angle" type="range" min="0" max="360" value="135"></label>
+    <label class="field" id="shapeBox">Shape<select id="shape"><option>circle</option><option>ellipse</option></select></label>
+    <label class="field" id="posBox">Centre X/Y<span><input id="x" type="number" min="0" max="100" value="50" style="width:4.5rem"> <input id="y" type="number" min="0" max="100" value="50" style="width:4.5rem"></span></label>
+    <label class="field"><span><input id="repeating" type="checkbox"> Repeating</span></label>
+  </div>
+  <div class="stops" id="stops"></div>
+  <div class="row"><button id="random" type="button">Random</button><button id="reverse" type="button">Reverse</button></div>
+</section>
+<section class="card">
+  <h2>Presets</h2><div class="presets" id="presets"></div>
+  <label class="field">Paste a CSS gradient to edit<input id="import" placeholder="linear-gradient(to right, #0b1f33, #1e9fe6)"></label>
+  <p class="error" id="err" hidden></p>
+</section>
+<section class="card">
+  <h2>CSS</h2><pre id="css"></pre><button class="primary" id="copyCss" type="button">Copy CSS</button>
+  <h3>Tailwind class</h3><pre id="tw"></pre><button id="copyTw" type="button">Copy class</button>
+</section>
+</main>
+<footer class="note">Built by Faijas Thacharakkal · <a href="https://github.com/itsmefaijas/css-gradient-maker">Source on GitHub</a> · MIT</footer>
+<script src="gradient.js"></script><script src="app.js"></script>
+</body></html>
