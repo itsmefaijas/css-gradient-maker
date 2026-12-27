@@ -26,16 +26,22 @@
     <label class="field"><span><input id="repeating" type="checkbox"> Repeating</span></label>
   </div>
   <div class="stops" id="stops"></div>
-  <div class="row"><button id="random" type="button">Random</button><button id="reverse" type="button">Reverse</button></div>
+  <div class="row"><button id="random" type="button">Random</button><button id="reverse" type="button">Reverse</button><button id="smooth" type="button">Smooth the blend</button><button id="hard" type="button">Hard stripes</button><button id="save" type="button">Save to favourites</button><button id="share" type="button">Copy share link</button></div>
+  <p class="note" id="msg" aria-live="polite"></p>
 </section>
 <section class="card">
   <h2>Presets</h2><div class="presets" id="presets"></div>
+  <h3>Your favourites</h3><div class="presets" id="favs"></div>
   <label class="field">Paste a CSS gradient to edit<input id="import" placeholder="linear-gradient(to right, #0b1f33, #1e9fe6)"></label>
   <p class="error" id="err" hidden></p>
 </section>
 <section class="card">
   <h2>CSS</h2><pre id="css"></pre><button class="primary" id="copyCss" type="button">Copy CSS</button>
   <h3>Tailwind class</h3><pre id="tw"></pre><button id="copyTw" type="button">Copy class</button>
+  <h3>More ways to use it</h3>
+  <div class="row"><label class="field">Show<select id="extra"><option value="text">Gradient text</option><option value="var">CSS variable</option><option value="svg">SVG image</option></select></label><button id="copyExtra" type="button">Copy</button></div>
+  <pre id="extraOut"></pre>
+  <div class="row"><label class="field">Image size<select id="imgSize"><option value="1920x1080">Wallpaper 1920×1080</option><option value="1080x1920">Phone 1080×1920</option><option value="1200x630">Share image 1200×630</option><option value="1080x1080">Square 1080×1080</option></select></label><button class="primary" id="dlPng" type="button">Download PNG</button><button id="dlSvg" type="button">Download SVG</button></div>
 </section>
 </main>
 <footer class="note">Built by Faijas Thacharakkal · <a href="https://github.com/itsmefaijas/css-gradient-maker">Source on GitHub</a> · MIT · <a href="https://github.com/itsmefaijas">More projects</a></footer>

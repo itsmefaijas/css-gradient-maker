@@ -64,5 +64,63 @@
     { name: 'Sea glow', g: { type: 'radial', shape: 'circle', x: 30, y: 30, stops: [{ color: '#74d3f4', pos: 0 }, { color: '#0b1f33', pos: 100 }] } },
     { name: 'Colour wheel', g: { type: 'conic', angle: 0, stops: [{ color: '#ff0000', pos: 0 }, { color: '#ffff00', pos: 16.7 }, { color: '#00ff00', pos: 33.3 }, { color: '#00ffff', pos: 50 }, { color: '#0000ff', pos: 66.7 }, { color: '#ff00ff', pos: 83.3 }, { color: '#ff0000', pos: 100 }] } }
   ];
-  return { toCss: toCss, declaration: declaration, tailwind: tailwind, colorAt: colorAt, parse: parse, random: random, PRESETS: PRESETS, splitTop: splitTop };
+
+  // OKLab mixing keeps blends bright (no grey middle between blue and yellow, for example)
+  function lin(v) { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
+  function gam(v) { v = Math.min(1, Math.max(0, v)); return 255 * (v <= 0.0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - 0.055); }
+  function toLab(c) {
+    var r = lin(c[0]), g = lin(c[1]), b = lin(c[2]);
+    var l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+    return [0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s, 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s];
+  }
+  function fromLab(L) {
+    var l = Math.pow(L[0] + 0.3963377774 * L[1] + 0.2158037573 * L[2], 3), m = Math.pow(L[0] - 0.1055613458 * L[1] - 0.0638541728 * L[2], 3), s = Math.pow(L[0] - 0.0894841775 * L[1] - 1.2914855480 * L[2], 3);
+    return [gam(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s), gam(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s), gam(-0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s)];
+  }
+  function mixOklab(a, b, t) { var x = toLab(hexToRgb(a)), y = toLab(hexToRgb(b)); return rgbToHex(fromLab([x[0] + (y[0] - x[0]) * t, x[1] + (y[1] - x[1]) * t, x[2] + (y[2] - x[2]) * t])); }
+  function ease(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+  /** Add in-between stops mixed in OKLab (and eased) so the blend looks smooth. Only hex stops are mixed. */
+  function smooth(g, perGap, eased) {
+    var s = sorted(g.stops), out = [];
+    for (var i = 0; i < s.length; i++) {
+      out.push({ color: s[i].color, pos: s[i].pos });
+      if (i === s.length - 1) break;
+      var a = s[i], b = s[i + 1]; if (!hexToRgb(a.color) || !hexToRgb(b.color) || b.pos <= a.pos) continue;
+      for (var k = 1; k <= (perGap || 4); k++) { var t = k / ((perGap || 4) + 1); out.push({ color: mixOklab(a.color, b.color, eased ? ease(t) : t), pos: Math.round((a.pos + (b.pos - a.pos) * t) * 10) / 10 }); }
+    }
+    return Object.assign({}, g, { stops: out });
+  }
+  /** Turn smooth bands into hard stripes: each colour runs to where the next one starts. */
+  function hardStops(g) {
+    var s = sorted(g.stops), out = [];
+    s.forEach(function (x, i) { var end = i < s.length - 1 ? s[i + 1].pos : 100; out.push({ color: x.color, pos: x.pos }, { color: x.color, pos: end }); });
+    return Object.assign({}, g, { stops: out });
+  }
+  /** Start and end points for a canvas gradient that matches CSS linear-gradient(angle) on w×h. */
+  function canvasLine(angle, w, h) {
+    var a = (angle % 360) * Math.PI / 180, dx = Math.sin(a), dy = -Math.cos(a), len = Math.abs(w * dx) + Math.abs(h * dy), cx = w / 2, cy = h / 2;
+    var q = function (v) { return Math.round(v * 1000) / 1000 + 0; };
+    return { x0: q(cx - dx * len / 2), y0: q(cy - dy * len / 2), x1: q(cx + dx * len / 2), y1: q(cy + dy * len / 2) };
+  }
+  function attr(s) { return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
+  /** The gradient as an SVG image (linear and radial). */
+  function toSvg(g, w, h) {
+    w = w || 1200; h = h || 630;
+    var st = sorted(g.stops).map(function (s) { return '<stop offset="' + s.pos + '%" stop-color="' + attr(s.color) + '"/>'; }).join(''), def;
+    if (g.type === 'radial') def = '<radialGradient id="g" cx="' + (g.x == null ? 50 : g.x) + '%" cy="' + (g.y == null ? 50 : g.y) + '%" r="' + (g.shape === 'ellipse' ? 70.7 : 50) + '%"' + (g.repeating ? ' spreadMethod="repeat"' : '') + '>' + st + '</radialGradient>';
+    else { var L = canvasLine(g.angle == null ? 90 : g.angle, w, h); def = '<linearGradient id="g" gradientUnits="userSpaceOnUse" x1="' + r1(L.x0) + '" y1="' + r1(L.y0) + '" x2="' + r1(L.x1) + '" y2="' + r1(L.y1) + '"' + (g.repeating ? ' spreadMethod="repeat"' : '') + '>' + st + '</linearGradient>'; }
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '"><defs>' + def + '</defs><rect width="100%" height="100%" fill="url(#g)"/></svg>';
+  }
+  function r1(v) { return Math.round(v * 10) / 10; }
+  function textCss(g) { return 'background: ' + toCss(g) + ';\n-webkit-background-clip: text;\nbackground-clip: text;\ncolor: transparent;'; }
+  function cssVar(g, name) { return ':root {\n  --' + (name || 'brand-gradient') + ': ' + toCss(g) + ';\n}\n\n.hero { background: var(--' + (name || 'brand-gradient') + '); }'; }
+  function pack(g) { var j = JSON.stringify({ t: g.type, a: g.angle, s: g.shape, x: g.x, y: g.y, r: g.repeating ? 1 : 0, c: g.stops.map(function (x) { return [x.color, x.pos]; }) }); return encodeURIComponent(j); }
+  function unpack(s) {
+    try { var o = JSON.parse(decodeURIComponent(String(s).replace(/^#/, ''))); if (!o || !Array.isArray(o.c) || o.c.length < 2) return null;
+      var type = ['linear', 'radial', 'conic'].indexOf(o.t) >= 0 ? o.t : 'linear';
+      return { type: type, angle: Number(o.a) || 0, shape: o.s === 'ellipse' ? 'ellipse' : 'circle', x: Number(o.x) || 50, y: Number(o.y) || 50, repeating: !!o.r, stops: o.c.map(function (c) { return { color: String(c[0]).replace(/[;{}<>]/g, ''), pos: Math.min(100, Math.max(0, Number(c[1]) || 0)) }; }) };
+    } catch (e) { return null; }
+  }
+
+  return { mixOklab: mixOklab, smooth: smooth, hardStops: hardStops, canvasLine: canvasLine, toSvg: toSvg, textCss: textCss, cssVar: cssVar, pack: pack, unpack: unpack, toCss: toCss, declaration: declaration, tailwind: tailwind, colorAt: colorAt, parse: parse, random: random, PRESETS: PRESETS, splitTop: splitTop };
 });

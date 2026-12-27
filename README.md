@@ -12,6 +12,11 @@ Design CSS gradients visually and copy the code. Linear, radial and conic gradie
 - Presets: Gulf sky, Desert sunset, Kerala green, Gold, Sea glow, Colour wheel; and a random button
 - Paste `linear-gradient(to right, red, blue)` (or `turn`/`rad` angles, missing positions) to import it
 - Copy CSS with a solid fallback, or a Tailwind arbitrary class like `bg-[linear-gradient(90deg,#000_0%,#fff_100%)]`
+- "Smooth the blend" adds eased in-between stops mixed in OKLab, so blue to yellow does not turn grey in the middle
+- Hard stripes in one click
+- Gradient text CSS, a CSS variable, and an SVG version
+- Download as PNG (wallpaper, phone, share image or square) or SVG
+- Favourites saved on your device, and a share link
 
 ## Use it in code
 

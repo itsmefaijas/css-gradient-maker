@@ -100,3 +100,7 @@ footer a{color:var(--blue);font-weight:600}
 .stops{display:grid;gap:.4rem}.stop{display:flex;gap:.4rem;align-items:center}.stop input[type=color]{width:2.6rem;height:2rem;padding:0;border:0}.stop input[type=number]{width:5rem}
 pre{white-space:pre-wrap;word-break:break-all;background:rgba(127,127,127,.08);padding:.6rem;border-radius:.4rem;font-size:.85rem}
 .presets{display:flex;flex-wrap:wrap;gap:.5rem}.presets button{width:5.5rem;height:3.2rem;border-radius:.5rem;border:1px solid rgba(127,127,127,.3);color:#fff;font-size:.7rem;text-shadow:0 1px 2px #000;display:flex;align-items:flex-end;padding:.2rem}
+
+/* v3 features */
+#favs button { min-width: 3rem; min-height: 3rem; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.6); font-weight: 700; }
+#extraOut { white-space: pre-wrap; word-break: break-all; }
